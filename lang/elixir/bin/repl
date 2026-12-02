@@ -1,5 +1,9 @@
 #!/bin/bash
 
+##
+## start a REPL
+##
+
 usage() {
         echo "usage: repl" 2>&1
         exit 1
@@ -7,7 +11,12 @@ usage() {
 
 cd /aoc/src || exit 1
 
+sudo chown -R aoc:aoc "/aoc/src/_build" "${HOME}/.cache" "/aoc/src/deps" "${HOME}/.mix" || {
+        echo "failed to chown /home/aoc directories"
+        exit 1
+}
+
 # NOTE: this directory depends on the Elixir and Erlang versions in the image!
-[[ ! -d /home/aoc/.mix/archives/hex-2.3.1-otp-28 ]] && mix local.hex --force
+[[ ! -d /home/aoc/.mix/archives/hex-2.7.0 ]] && mix local.hex --force
 
 iex --erl "-kernel shell_history enabled" -S mix
