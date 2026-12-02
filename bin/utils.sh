@@ -29,6 +29,42 @@ container_name() {
     [[ -n "${AOC_VERBOSE}" ]] && echo " exit: container_name" 1>&2
 }
 
+container_build() {
+    [[ -n "${AOC_VERBOSE}" ]] && echo "enter: container_build" 1>&2
+
+    local aoc_root="${1}" aoc_lang="${2}" aoc_tag="${3}"
+    local container_name cmd
+
+    if command -v container > /dev/null 2>&1; then
+        cmd=$(
+            cat << EOF
+container build \
+    --file "${aoc_root}/lang/${aoc_lang}/Dockerfile" \
+    --tag "ghcr.io/krisalyssa/aoc/aoc-${aoc_lang}:${aoc_tag}" \
+    ${ADDITIONAL_FLAGS:-} \
+    "${aoc_root}/lang/${aoc_lang}"
+EOF
+        )
+        run_cmd "${cmd}"
+    elif command -v docker > /dev/null 2>&1; then
+        cmd=$(
+            cat << EOF
+docker build \
+    --file "${aoc_root}/lang/${aoc_lang}/Dockerfile" \
+    --tag "ghcr.io/krisalyssa/aoc/aoc-${aoc_lang}:${aoc_tag}" \
+    ${ADDITIONAL_FLAGS:-} \
+    "${aoc_root}/lang/${aoc_lang}"
+EOF
+        )
+        run_cmd "${cmd}"
+    else
+        echo "container CLI or docker CLI is required to run this script"
+        exit 1
+    fi
+
+    [[ -n "${AOC_VERBOSE}" ]] && echo " exit: container_build" 1>&2
+}
+
 # Execute a script inside a running container
 container_exec() {
     [[ -n "${AOC_VERBOSE}" ]] && echo "enter: container_exec" 1>&2
@@ -78,7 +114,7 @@ EOF
 container_run() {
     [[ -n "${AOC_VERBOSE}" ]] && echo "enter: container_run" 1>&2
 
-    local aoc_root="${1}" aoc_script="${2}" aoc_year="${3}" aoc_lang="${4}" aoc_day="${5}" aoc_tag="${6:-latest}"
+    local aoc_root="${1}" aoc_script="${2}" aoc_year="${3}" aoc_lang="${4}" aoc_day="${5}" aoc_tag="${6:-latest}" aoc_additional_mounts="${7:-}"
     local container_name cmd
 
     container_name=$(container_name "${aoc_year}" "${aoc_lang}")
@@ -91,12 +127,13 @@ container run \
     --env AOC_TAG="${aoc_tag}" \
     --env AOC_YEAR="${aoc_year}" \
     --interactive \
+    --rm \
     --tty \
     ${ADDITIONAL_FLAGS:-} \
     --name "${container_name}" \
     --mount "type=bind,src=${aoc_root}/years/${aoc_year}/${aoc_lang},dst=/aoc/src" \
     --mount "type=bind,src=${aoc_root}/years/${aoc_year}/data,dst=/aoc/data" \
-    ${ADDITIONAL_MOUNTS:-} \
+    ${aoc_additional_mounts} \
     "ghcr.io/krisalyssa/aoc/aoc-${aoc_lang}:${aoc_tag}" \
     -c "bin/${aoc_script} ${aoc_day}"
 EOF

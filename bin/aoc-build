@@ -95,10 +95,5 @@ else
         source "${AOC_ROOT}/lang/${AOC_LANG}/.aocrc"
     fi
 
-    # shellcheck disable=SC2086
-    docker build \
-        --file "${AOC_ROOT}/lang/${AOC_LANG}/Dockerfile" \
-        --tag "ghcr.io/krisalyssa/aoc/aoc-${AOC_LANG}:${AOC_TAG}" \
-        ${ADDITIONAL_FLAGS:-} \
-        "${AOC_ROOT}/lang/${AOC_LANG}"
+    container_build "${AOC_ROOT}" "${AOC_LANG}" "${AOC_TAG}"
 fi
