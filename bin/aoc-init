@@ -160,8 +160,6 @@ else
         fi
     fi
 
-    CONTAINER_NAME="aoc-${AOC_LANG}${AOC_YEAR:+-${AOC_YEAR}}"
-
     [[ -d "${AOC_ROOT}/years/${AOC_YEAR}/${AOC_LANG}" ]] || {
         echo "${AOC_LANG} not initialized for ${AOC_YEAR}"
         exit 1
@@ -174,19 +172,7 @@ else
 
     ## now run initialization inside the container
 
-    # shellcheck disable=SC2086
-    docker run \
-        --env AOC_LANG \
-        --env AOC_TAG \
-        --env AOC_YEAR \
-        --interactive \
-        --mount type=bind,src="${AOC_ROOT}/years/${AOC_YEAR}/${AOC_LANG}",dst=/aoc/src \
-        --mount type=bind,src="${AOC_ROOT}/years/${AOC_YEAR}/data",dst=/aoc/data \
-        ${ADDITIONAL_MOUNTS:-} \
-        --name "${CONTAINER_NAME}" \
-        --rm \
-        --tty \
-        ${ADDITIONAL_FLAGS:-} \
-        "ghcr.io/krisalyssa/aoc/aoc-${AOC_LANG}:${AOC_TAG}" \
-        -c "bin/init"
+    container_run "${AOC_ROOT}" "init" "${AOC_YEAR}" "${AOC_LANG}" "" "${AOC_TAG}"
+
+    [[ -n "${AOC_VERBOSE}" ]] && echo " exit: aoc-init" 1>&2
 fi

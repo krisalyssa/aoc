@@ -138,6 +138,6 @@ else
             exit 1
         }
 
-        container_run "run" "${AOC_YEAR}" "${AOC_LANG}" "${AOC_DAY}" "${AOC_TAG}"
+        container_run "${AOC_ROOT}" "run" "${AOC_YEAR}" "${AOC_LANG}" "${AOC_DAY}" "${AOC_TAG}" "${ADDITIONAL_MOUNTS}"
     fi
 fi
