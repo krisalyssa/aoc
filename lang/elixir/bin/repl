@@ -19,4 +19,5 @@ sudo chown -R aoc:aoc "/aoc/src/_build" "${HOME}/.cache" "/aoc/src/deps" "${HOME
 # NOTE: this directory depends on the Elixir and Erlang versions in the image!
 [[ ! -d /home/aoc/.mix/archives/hex-2.7.0 ]] && mix local.hex --force
 
+export ERL_AFLAGS="-kernel shell_history enabled"
 iex --erl "-kernel shell_history enabled" -S mix
